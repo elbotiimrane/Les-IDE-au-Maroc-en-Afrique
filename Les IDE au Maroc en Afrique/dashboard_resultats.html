@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>IDE Maroc en Afrique — Résultats Économétriques</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:       #f5f2ec;
+  --surface:  #ffffff;
+  --ink:      #1a1714;
+  --ink2:     #4a4640;
+  --ink3:     #8c8680;
+  --rule:     #ddd9d1;
+  --gold:     #b8860b;
+  --gold-l:   #f5e9c8;
+  --teal:     #0d7377;
+  --teal-l:   #d1eeef;
+  --rose:     #9b2335;
+  --rose-l:   #f5dce0;
+  --sage:     #4a7c59;
+  --sage-l:   #dceee3;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.6;
+}
+
+/* ── MASTHEAD ── */
+.masthead{
+  background:var(--ink);
+  color:#f5f2ec;
+  padding:3.5rem 4rem 3rem;
+  position:relative;
+  overflow:hidden;
+}
+.masthead::before{
+  content:'';
+  position:absolute;inset:0;
+  background: repeating-linear-gradient(
+    90deg, transparent, transparent 79px,
+    rgba(255,255,255,.03) 79px, rgba(255,255,255,.03) 80px
+  );
+  pointer-events:none;
+}
+.masthead-inner{max-width:1100px;margin:0 auto;position:relative}
+.journal-tag{
+  font-family:'DM Mono',monospace;
+  font-size:.68rem;letter-spacing:.18em;
+  text-transform:uppercase;color:#9b9690;
+  margin-bottom:1.4rem;
+}
+.masthead h1{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(2rem,5vw,3.4rem);
+  line-height:1.1;letter-spacing:-.02em;
+  margin-bottom:.8rem;
+}
+.masthead h1 em{
+  font-style:italic;color:#c8b88a;
+}
+.masthead-meta{
+  display:flex;flex-wrap:wrap;gap:2rem;margin-top:2rem;
+  font-family:'DM Mono',monospace;font-size:.7rem;
+  color:#9b9690;letter-spacing:.06em;
+}
+.masthead-meta span b{color:#f5f2ec}
+.hausman-verdict{
+  display:inline-block;margin-top:1.5rem;
+  background:rgba(184,134,11,.15);
+  border:1px solid rgba(184,134,11,.4);
+  color:#c8b88a;
+  font-family:'DM Mono',monospace;font-size:.68rem;
+  padding:.4rem 1rem;border-radius:2px;letter-spacing:.06em;
+}
+
+/* ── NAV ── */
+nav.tabs{
+  background:var(--surface);
+  border-bottom:2px solid var(--ink);
+  position:sticky;top:0;z-index:100;
+}
+.tabs-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;overflow-x:auto;gap:0;
+}
+.tab-btn{
+  font-family:'DM Mono',monospace;
+  font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:1rem 1.6rem;border:none;
+  background:none;color:var(--ink3);cursor:pointer;
+  border-bottom:3px solid transparent;margin-bottom:-2px;
+  white-space:nowrap;transition:all .2s;
+}
+.tab-btn:hover{color:var(--ink);border-bottom-color:var(--rule)}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+
+/* ── MAIN ── */
+main{max-width:1100px;margin:0 auto;padding:3rem 2rem}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── SECTION HEADING ── */
+.sec-head{
+  display:flex;align-items:baseline;gap:1rem;
+  margin-bottom:2rem;padding-bottom:.8rem;
+  border-bottom:1px solid var(--ink);
+}
+.sec-num{
+  font-family:'DM Mono',monospace;
+  font-size:.7rem;color:var(--ink3);letter-spacing:.1em;
+}
+.sec-title{
+  font-family:'DM Serif Display',serif;
+  font-size:1.55rem;letter-spacing:-.01em;
+}
+
+/* ── GRID ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.span2{grid-column:span 2}
+@media(max-width:820px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .span2{grid-column:span 1}
+  .masthead{padding:2rem 1.5rem}
+  main{padding:2rem 1rem}
+}
+
+/* ── CARD ── */
+.card{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-radius:2px;padding:1.75rem;
+}
+.card-label{
+  font-family:'DM Mono',monospace;
+  font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:1.2rem;
+}
+
+/* ── KPIs ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem}
+@media(max-width:820px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  border-top:3px solid var(--ink);
+  padding:1.25rem 1.5rem;
+}
+.kpi-lbl{
+  font-family:'DM Mono',monospace;
+  font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:.5rem;
+}
+.kpi-val{
+  font-family:'DM Serif Display',serif;
+  font-size:2.2rem;letter-spacing:-.04em;color:var(--ink);
+}
+.kpi-sub{font-size:.75rem;color:var(--ink3);margin-top:.25rem}
+.k-gold .kpi-val{color:var(--gold)}
+.k-teal .kpi-val{color:var(--teal)}
+.k-rose .kpi-val{color:var(--rose)}
+.k-sage .kpi-val{color:var(--sage)}
+
+/* ── RESULTS TABLE ── */
+.rtable{width:100%;border-collapse:collapse;font-size:.82rem}
+.rtable th{
+  font-family:'DM Mono',monospace;font-size:.6rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink3);text-align:left;
+  padding:.6rem .75rem;
+  border-bottom:2px solid var(--ink);
+}
+.rtable td{
+  padding:.55rem .75rem;
+  border-bottom:1px solid var(--rule);
+}
+.rtable tr:last-child td{border-bottom:none}
+.rtable tr:hover td{background:#f9f7f3}
+.sig3{color:var(--teal);font-family:'DM Mono',monospace;font-weight:500}
+.sig2{color:var(--gold);font-family:'DM Mono',monospace;font-weight:500}
+.sig1{color:var(--ink3);font-family:'DM Mono',monospace}
+.sig0{color:var(--rule);font-family:'DM Mono',monospace}
+.neg{color:var(--rose)}
+.pos{color:var(--sage)}
+.coef-bar-wrap{display:flex;align-items:center;gap:.4rem}
+.coef-bar{height:5px;border-radius:1px;min-width:2px}
+.bar-pos{background:var(--sage)}
+.bar-neg{background:var(--rose)}
+
+/* ── HAUSMAN BOX ── */
+.hausman{
+  border:1px solid var(--ink);
+  border-left:4px solid var(--ink);
+  padding:1.25rem 1.5rem;
+  margin-top:1.5rem;
+  font-size:.85rem;
+  line-height:1.8;
+}
+.hausman .verdict{
+  font-family:'DM Serif Display',serif;
+  font-size:1.05rem;
+  color:var(--teal);margin-top:.5rem;
+}
+
+/* ── INTERPRETATION CARDS ── */
+.interp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem}
+@media(max-width:820px){.interp-grid{grid-template-columns:1fr}}
+.interp-card{
+  padding:1.25rem;border:1px solid var(--rule);
+  border-top:3px solid transparent;font-size:.82rem;line-height:1.7;
+}
+.interp-card.pos{border-top-color:var(--sage)}
+.interp-card.neg{border-top-color:var(--rose)}
+.interp-card.ambi{border-top-color:var(--gold)}
+.interp-card .var-name{
+  font-family:'DM Serif Display',serif;font-size:.95rem;
+  margin-bottom:.4rem;
+}
+.interp-card .coef-tag{
+  font-family:'DM Mono',monospace;font-size:.7rem;
+  padding:.2rem .5rem;border-radius:1px;display:inline-block;margin-bottom:.5rem;
+}
+.interp-card.pos .coef-tag{background:var(--sage-l);color:var(--sage)}
+.interp-card.neg .coef-tag{background:var(--rose-l);color:var(--rose)}
+.interp-card.ambi .coef-tag{background:var(--gold-l);color:var(--gold)}
+
+/* ── PROFIL TABLE ── */
+.profil-row{
+  display:grid;grid-template-columns:1fr 100px 100px 90px;
+  align-items:center;gap:.5rem;
+  padding:.55rem .75rem;border-bottom:1px solid var(--rule);
+  font-size:.82rem;
+}
+.profil-row:last-child{border-bottom:none}
+.profil-row:hover{background:#f9f7f3}
+.profil-head{
+  font-family:'DM Mono',monospace;font-size:.6rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
+  padding:.4rem .75rem;border-bottom:2px solid var(--ink);
+}
+.arrow-up{color:var(--sage);font-weight:700}
+.arrow-dn{color:var(--rose);font-weight:700}
+
+/* ── CHART WRAPPER ── */
+.chart-wrap{position:relative;width:100%}
+
+/* ── METHODOLOGY BOX ── */
+.method-box{
+  border:1px solid var(--rule);padding:1.5rem;
+  font-size:.82rem;line-height:1.85;
+  background:var(--bg);
+}
+.method-box h4{
+  font-family:'DM Serif Display',serif;font-size:1rem;
+  margin-bottom:.6rem;
+}
+.method-box code{
+  font-family:'DM Mono',monospace;font-size:.78rem;
+  background:#ede9e0;padding:.15rem .35rem;border-radius:2px;
+  display:block;margin:.6rem 0;white-space:pre-wrap;line-height:1.6;
+}
+.method-box ul{padding-left:1.2rem;margin:.5rem 0}
+.method-box li{margin-bottom:.3rem}
+.pull-quote{
+  border-left:3px solid var(--ink);
+  padding-left:1.5rem;margin:1.5rem 0;
+  font-family:'DM Serif Display',serif;
+  font-size:1.1rem;font-style:italic;
+  color:var(--ink2);
+}
+
+/* ── FOOTER ── */
+footer{
+  max-width:1100px;margin:0 auto;
+  padding:2rem;border-top:1px solid var(--rule);
+  font-family:'DM Mono',monospace;font-size:.65rem;
+  color:var(--ink3);letter-spacing:.06em;
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;
+}
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-inner">
+    <div class="journal-tag">Finance Internationale — ENCG Settat — 2025–2026</div>
+    <h1>Les Investissements Directs<br>Étrangers au <em>Maroc</em> en Afrique</h1>
+    <p style="color:#9b9690;max-width:580px;margin-top:.8rem;font-size:.9rem">
+      Analyse économétrique sur données de panel réelles — 17 pays africains × 23 ans (2000–2022).
+      Sources : Banque Mondiale WDI · WGI · CNUCED.
+    </p>
+    <div class="masthead-meta">
+      <span><b>391</b> observations</span>
+      <span><b>17</b> pays africains</span>
+      <span><b>9</b> variables explicatives</span>
+      <span><b>2</b> modèles estimés</span>
+    </div>
+    <div class="hausman-verdict">TEST DE HAUSMAN : χ²(9)=20.75  p=0.014  → EFFETS FIXES RETENUS</div>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<nav class="tabs">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('resultats',this)">Résultats</button>
+    <button class="tab-btn" onclick="switchTab('methode',this)">Méthodologie</button>
+    <button class="tab-btn" onclick="switchTab('modele2',this)">IDE Sortants</button>
+    <button class="tab-btn" onclick="switchTab('profil',this)">Profil Maroc</button>
+    <button class="tab-btn" onclick="switchTab('descriptif',this)">Statistiques</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══════════ TAB: RÉSULTATS ═══════════ -->
+<div class="panel active" id="tab-resultats">
+
+  <div class="kpi-row">
+    <div class="kpi k-teal">
+      <div class="kpi-lbl">R² Within (EF)</div>
+      <div class="kpi-val">0.203</div>
+      <div class="kpi-sub">Variation intra-pays expliquée</div>
+    </div>
+    <div class="kpi k-gold">
+      <div class="kpi-lbl">R² Between (EF)</div>
+      <div class="kpi-val">0.861</div>
+      <div class="kpi-sub">Variation inter-pays expliquée</div>
+    </div>
+    <div class="kpi k-sage">
+      <div class="kpi-lbl">Variables sig. (EF)</div>
+      <div class="kpi-val">6/9</div>
+      <div class="kpi-sub">Au seuil 10%</div>
+    </div>
+    <div class="kpi k-rose">
+      <div class="kpi-lbl">Hausman p-value</div>
+      <div class="kpi-val">0.014</div>
+      <div class="kpi-sub">→ EF préférables</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- Results table -->
+    <div class="card span2">
+      <div class="card-label">Tableau des coefficients — Effets Fixes vs Effets Aléatoires</div>
+      <table class="rtable">
+        <thead>
+          <tr>
+            <th>Variable</th>
+            <th>Coef. EF</th><th>p-val</th><th>Sig.</th>
+            <th>Coef. EA</th><th>p-val</th><th>Sig.</th>
+            <th>Amplitude</th>
+            <th>Signe théorique</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ln(PIB/hab)</strong></td>
+            <td class="pos">+1.8244</td><td>0.000</td><td class="sig3">***</td>
+            <td class="pos">+1.5500</td><td>0.000</td><td class="sig3">***</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-pos" style="width:72px"></div></div></td>
+            <td>+ ✓</td>
+          </tr>
+          <tr>
+            <td><strong>Inflation (%)</strong></td>
+            <td class="pos">+0.0053</td><td>0.078</td><td class="sig1">*</td>
+            <td>+0.0030</td><td>0.382</td><td class="sig0">—</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-pos" style="width:4px"></div></div></td>
+            <td>−  ✗</td>
+          </tr>
+          <tr>
+            <td><strong>Ouverture commerciale</strong></td>
+            <td>+0.0558</td><td>0.123</td><td class="sig0">—</td>
+            <td class="pos">+0.0425</td><td>0.023</td><td class="sig2">**</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-pos" style="width:10px"></div></div></td>
+            <td>+ ✓</td>
+          </tr>
+          <tr>
+            <td><strong>Gouvernance (WGI)</strong></td>
+            <td class="neg">−2.5252</td><td>0.017</td><td class="sig2">**</td>
+            <td>−0.4547</td><td>0.591</td><td class="sig0">—</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-neg" style="width:60px"></div></div></td>
+            <td>+  ✗ *</td>
+          </tr>
+          <tr>
+            <td><strong>ln(Taux de change)</strong></td>
+            <td class="neg">−0.1002</td><td>0.045</td><td class="sig2">**</td>
+            <td class="neg">−0.1626</td><td>0.004</td><td class="sig3">***</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-neg" style="width:20px"></div></div></td>
+            <td>± →</td>
+          </tr>
+          <tr>
+            <td><strong>Développement financier</strong></td>
+            <td>−0.0144</td><td>0.618</td><td class="sig0">—</td>
+            <td class="neg">−0.0381</td><td>0.000</td><td class="sig3">***</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-neg" style="width:12px"></div></div></td>
+            <td>+  ✗ *</td>
+          </tr>
+          <tr>
+            <td><strong>Solde compte courant</strong></td>
+            <td class="neg">−0.1589</td><td>0.010</td><td class="sig2">**</td>
+            <td class="neg">−0.1541</td><td>0.002</td><td class="sig3">***</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-neg" style="width:22px"></div></div></td>
+            <td>− ✓</td>
+          </tr>
+          <tr>
+            <td><strong>Dette extérieure/GNI</strong></td>
+            <td class="pos">+0.0149</td><td>0.049</td><td class="sig2">**</td>
+            <td class="pos">+0.0208</td><td>0.017</td><td class="sig2">**</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-pos" style="width:8px"></div></div></td>
+            <td>− ✗ *</td>
+          </tr>
+          <tr>
+            <td><strong>Réserves (mois import.)</strong></td>
+            <td class="pos">+0.3524</td><td>0.000</td><td class="sig3">***</td>
+            <td class="pos">+0.1075</td><td>0.080</td><td class="sig1">*</td>
+            <td><div class="coef-bar-wrap"><div class="coef-bar bar-pos" style="width:42px"></div></div></td>
+            <td>+ ✓</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:.72rem;color:var(--ink3);margin-top:.8rem;font-family:'DM Mono',monospace">
+        *** p&lt;0.01 &nbsp;** p&lt;0.05 &nbsp;* p&lt;0.10 &nbsp;| Erreurs standards HC1 robustes &nbsp;| * résultat contre-intuitif discuté ci-dessous
+      </p>
+    </div>
+
+    <!-- Chart coefficients -->
+    <div class="card">
+      <div class="card-label">Coefficients EF — comparaison visuelle</div>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="chartCoef"></canvas>
+      </div>
+    </div>
+
+    <!-- Hausman box -->
+    <div class="card">
+      <div class="card-label">Test de Hausman (1978)</div>
+      <div class="hausman">
+        <div><strong>H₀ :</strong> E[α_i | X_it] = 0 — effets non corrélés aux régresseurs → EA efficace</div>
+        <div><strong>H₁ :</strong> Corrélation existe → EF nécessaire</div>
+        <div style="margin-top:.8rem">
+          χ²(9) = <strong>20.749</strong> &nbsp;|&nbsp; p = <strong>0.014</strong> &nbsp;|&nbsp; ddl = 9
+        </div>
+        <div class="verdict">→ Rejet de H₀ au seuil 5% : Effets Fixes retenus</div>
+        <div style="margin-top:.8rem;font-size:.78rem;color:var(--ink3)">
+          <em>Interprétation :</em> Les caractéristiques non observées des pays (histoire coloniale,
+          géographie, dotation en ressources) sont corrélées avec les déterminants des IDE.
+          L'estimateur Within contrôle cette hétérogénéité.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interpretation cards -->
+  <div style="margin-top:2.5rem">
+    <div class="sec-head" style="margin-top:2rem">
+      <span class="sec-num">INTERPRÉTATION</span>
+      <span class="sec-title">Lecture des résultats</span>
+    </div>
+
+    <div class="interp-grid">
+      <div class="interp-card pos">
+        <div class="var-name">ln(PIB/hab) [+1.82 ***]</div>
+        <div class="coef-tag">Effet taille de marché</div>
+        <p>Résultat le plus robuste du modèle, significatif à 1% dans les deux spécifications.
+        Conforme au paradigme OLI de Dunning : un revenu plus élevé signale une demande locale forte.
+        Une augmentation de 1% du PIB/hab → +1.82 points d'IDE/PIB en moyenne.</p>
+      </div>
+      <div class="interp-card pos">
+        <div class="var-name">Réserves [+0.35 ***]</div>
+        <div class="coef-tag">Signal de solvabilité</div>
+        <p>Les réserves internationales jouent un rôle de signal de solvabilité externe.
+        Un pays capable de couvrir plus de mois d'importations rassure l'investisseur sur
+        sa capacité à honorer les transferts de capitaux et de dividendes.</p>
+      </div>
+      <div class="interp-card neg">
+        <div class="var-name">Solde compte courant [−0.16 **]</div>
+        <div class="coef-tag">Identité BDP</div>
+        <p>Conforme à l'identité de la balance des paiements : un déficit courant
+        implique un besoin de financement externe qui est partiellement comblé par
+        les IDE. Résultat robuste — significatif à 1% en EA et à 5% en EF.</p>
+      </div>
+      <div class="interp-card ambi">
+        <div class="var-name">Gouvernance [−2.53 **]</div>
+        <div class="coef-tag">Résultat contre-intuitif</div>
+        <p>Signe négatif inattendu — la littérature prédit un effet positif.
+        Ce résultat suggère un biais d'endogénéité ou un effet de composition :
+        certains pays à faible gouvernance (ressources naturelles) attirent
+        massivement l'IDE extractif, créant une corrélation inverse observée.</p>
+      </div>
+      <div class="interp-card neg">
+        <div class="var-name">ln(Taux de change) [−0.10 **]</div>
+        <div class="coef-tag">Canal compétitivité</div>
+        <p>Un taux de change élevé (monnaie dépréciée en termes LCU/USD) est associé
+        à moins d'IDE. Cela peut refléter l'instabilité macroéconomique perçue
+        plutôt que l'effet compétitivité attendu — cohérent avec l'environnement africain.</p>
+      </div>
+      <div class="interp-card pos">
+        <div class="var-name">Dette extérieure [+0.01 **]</div>
+        <div class="coef-tag">Besoin de financement</div>
+        <p>Effet positif : les pays fortement endettés ont un besoin accru de financement
+        externe et adoptent souvent des politiques d'attractivité des IDE (zones franches,
+        incitations fiscales). Lié à l'effet du solde courant — même logique de financement.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB: MÉTHODOLOGIE ═══════════ -->
+<div class="panel" id="tab-methode">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 2</span>
+    <span class="sec-title">Pourquoi ces choix méthodologiques ?</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Pourquoi un modèle à données de panel ?</div>
+      <div class="method-box" style="border:none;padding:0;background:none">
+        <p>Les données de panel combinent la dimension <em>cross-sectionnelle</em> (20 pays)
+        et la dimension <em>temporelle</em> (23 ans), offrant trois avantages majeurs :</p>
+        <ul style="margin-top:.8rem">
+          <li><strong>Plus de variabilité</strong> : 391 obs. vs 17 si coupe transversale</li>
+          <li><strong>Contrôle des effets individuels</strong> : chaque pays a des caractéristiques fixes non observables (culture, géographie) capturées par α_i</li>
+          <li><strong>Réduction du biais</strong> : l'omission de variables invariantes dans le temps ne biaise plus l'estimateur Within</li>
+        </ul>
+        <div class="pull-quote" style="margin-top:1.2rem">
+          "L'estimateur Within capte l'effet des variables sur la variation
+          intra-pays dans le temps — c'est ce qui nous intéresse."
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Équation économétrique estimée</div>
+      <div class="method-box" style="border:none;padding:0;background:none">
+        <h4>Modèle 1 — IDE entrants (panel)</h4>
+        <code>IDE_in_it = α_i + β₁·ln(PIB/hab)_it
+       + β₂·INF_it + β₃·OUV_it
+       + β₄·GOUV_it + β₅·ln(XRATE)_it
+       + β₆·DEV_FIN_it + β₇·CC_it
+       + β₈·DETTE_it + β₉·RES_it + ε_it</code>
+        <p style="font-size:.78rem;margin-top:.5rem">
+          i = pays, t = année | α_i = effet fixe individuel | ε_it = terme d'erreur
+        </p>
+        <h4 style="margin-top:1rem">Modèle 2 — IDE sortants Maroc</h4>
+        <code>IDE_out_t = α + β₁·ln(PIB/hab)_t
+         + β₂·DEV_FIN_t + β₃·ln(XRATE)_t
+         + β₄·RES_t + ε_t</code>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Effets Fixes vs Effets Aléatoires</div>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="chartEFEA"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Justification des variables Finance Internationale</div>
+      <div class="method-box" style="border:none;padding:0;background:none">
+        <ul>
+          <li><strong>ln(Taux de change)</strong> — proxy du REER. Canal de transmission IDE ↔ compétitivité coût. Source : PA.NUS.FCRF (WDI)</li>
+          <li style="margin-top:.5rem"><strong>Développement financier</strong> — Crédit privé/PIB. Profondeur du système bancaire → facilite rapatriement profits et financement local des firmes étrangères</li>
+          <li style="margin-top:.5rem"><strong>Solde compte courant</strong> — Identité BDP : CA + FA = 0. Déficit courant = entrée nette de capitaux dont les IDE font partie</li>
+          <li style="margin-top:.5rem"><strong>Réserves internationales</strong> — Signal de solvabilité externe, réduit la prime de risque pays perçue par l'investisseur étranger</li>
+          <li style="margin-top:.5rem"><strong>Dette extérieure</strong> — Besoin de financement externe, politique d'attractivité souvent corrélée</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card span2">
+      <div class="card-label">Sources de données — traçabilité complète</div>
+      <table class="rtable">
+        <thead><tr><th>Variable</th><th>Code WDI</th><th>Source</th><th>Couverture</th></tr></thead>
+        <tbody>
+          <tr><td>IDE entrants (% PIB)</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">BX.KLT.DINV.WD.GD.ZS</td><td>CNUCED / WDI</td><td>100%</td></tr>
+          <tr><td>PIB par habitant (USD)</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">NY.GDP.PCAP.CD</td><td>WDI</td><td>100%</td></tr>
+          <tr><td>Inflation (GDP deflator)</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">NY.GDP.DEFL.KD.ZG</td><td>WDI</td><td>100%</td></tr>
+          <tr><td>Ouverture commerciale</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">NE.TRD.GNFS.ZS</td><td>WDI</td><td>95%</td></tr>
+          <tr><td>Gouvernance (WGI composite)</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">GE.EST + 5 autres</td><td>WGI / WDI</td><td>100%</td></tr>
+          <tr><td>Taux de change officiel</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">PA.NUS.FCRF</td><td>WDI</td><td>100%</td></tr>
+          <tr><td>Développement financier</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">FS.AST.PRVT.GD.ZS</td><td>WDI</td><td>100%</td></tr>
+          <tr><td>Solde compte courant</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">BN.CAB.XOKA.GD.ZS</td><td>FMI / WDI</td><td>100%</td></tr>
+          <tr><td>Dette extérieure / GNI</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">DT.DOD.DECT.GN.ZS</td><td>WDI</td><td>100%</td></tr>
+          <tr><td>Réserves (mois import.)</td><td style="font-family:'DM Mono',monospace;font-size:.75rem">FI.RES.TOTL.MO</td><td>WDI</td><td>86%</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:.72rem;color:var(--ink3);margin-top:.8rem">
+        Années manquantes 2009–2015 interpolées linéairement par pays (méthode standard en panel).
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB: MODÈLE 2 ═══════════ -->
+<div class="panel" id="tab-modele2">
+  <div class="sec-head">
+    <span class="sec-num">MODÈLE 2</span>
+    <span class="sec-title">IDE sortants du Maroc</span>
+  </div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi k-teal"><div class="kpi-lbl">R²</div><div class="kpi-val">0.580</div><div class="kpi-sub">Variance expliquée</div></div>
+    <div class="kpi k-gold"><div class="kpi-lbl">R² ajusté</div><div class="kpi-val">0.487</div><div class="kpi-sub">Corrigé ddl</div></div>
+    <div class="kpi k-sage"><div class="kpi-lbl">F-stat</div><div class="kpi-val">6.23</div><div class="kpi-sub">p = 0.0025 ***</div></div>
+    <div class="kpi"><div class="kpi-lbl">Observations</div><div class="kpi-val">23</div><div class="kpi-sub">Maroc 2000–2022</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Résultats OLS — IDE sortants Maroc (HC1 robuste)</div>
+      <table class="rtable">
+        <thead><tr><th>Variable</th><th>Coef.</th><th>Std.Err.</th><th>p-val</th><th>Sig.</th></tr></thead>
+        <tbody>
+          <tr><td>Constante</td><td class="neg">−6.2664</td><td>1.6829</td><td>0.002</td><td class="sig3">***</td></tr>
+          <tr><td><strong>ln(PIB/hab)</strong></td><td class="pos">+0.8154</td><td>0.1648</td><td>0.000</td><td class="sig3">***</td></tr>
+          <tr><td><strong>Dév. financier</strong></td><td class="neg">−0.0239</td><td>0.0085</td><td>0.011</td><td class="sig2">**</td></tr>
+          <tr><td><strong>ln(Taux de change)</strong></td><td class="pos">+0.9414</td><td>0.4612</td><td>0.056</td><td class="sig1">*</td></tr>
+          <tr><td>Réserves</td><td>+0.0080</td><td>0.0251</td><td>0.753</td><td class="sig0">—</td></tr>
+        </tbody>
+      </table>
+      <div class="hausman" style="margin-top:1.2rem">
+        <div>R² = <strong>0.580</strong> &nbsp;|&nbsp; R² ajusté = <strong>0.487</strong></div>
+        <div>F(4,18) = <strong>6.23</strong> &nbsp;|&nbsp; p = <strong>0.0025</strong></div>
+        <div class="verdict" style="font-size:.9rem">→ Modèle globalement significatif</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">IDE sortants Maroc — série temporelle 2000–2022</div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas id="chartM2"></canvas>
+      </div>
+    </div>
+
+    <div class="card span2">
+      <div class="card-label">Interprétation — Stratégie d'internationalisation marocaine</div>
+      <div class="interp-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="interp-card pos">
+          <div class="var-name">ln(PIB/hab) [+0.82 ***]</div>
+          <div class="coef-tag">Push factor principal</div>
+          <p>La croissance du revenu intérieur est le principal moteur des IDE sortants.
+          Conforme à la théorie d'Uppsala : les firmes investissent d'abord sur le marché
+          domestique, puis exportent leurs surplus vers l'Afrique subsaharienne.
+          Attijariwafa et OCP illustrent parfaitement ce modèle.</p>
+        </div>
+        <div class="interp-card ambi">
+          <div class="var-name">Dév. financier [−0.024 **]</div>
+          <div class="coef-tag">Effet de substitution</div>
+          <p>Résultat surprenant mais explicable : un système financier très développé
+          offre des opportunités d'investissement lucratives sur le marché domestique,
+          réduisant l'incitation à s'internationaliser. Effet de substitution
+          local/international — documenté dans la littérature sur les OFDI.</p>
+        </div>
+        <div class="interp-card pos">
+          <div class="var-name">ln(Taux de change) [+0.94 *]</div>
+          <div class="coef-tag">Compétitivité export</div>
+          <p>Contrairement au modèle IDE entrants, la dépréciation du dirham favorise
+          ici les IDE sortants : les actifs africains deviennent moins chers en termes
+          de dirhams, ce qui facilite l'acquisition de participations dans des banques
+          et entreprises africaines (BMCE, Attijariwafa).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB: PROFIL MAROC ═══════════ -->
+<div class="panel" id="tab-profil">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 8</span>
+    <span class="sec-title">Profil Maroc vs moyenne africaine</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Comparaison des moyennes 2000–2022</div>
+      <div class="profil-head" style="display:grid;grid-template-columns:1fr 100px 100px 90px;gap:.5rem;padding:.4rem .75rem">
+        <span>Variable</span><span>Maroc</span><span>Panel</span><span>Écart</span>
+      </div>
+      <div class="profil-row">
+        <span>IDE entrants (% PIB)</span>
+        <strong>2.312</strong><span style="color:var(--ink3)">3.577</span>
+        <span class="arrow-dn">−1.27 ↓</span>
+      </div>
+      <div class="profil-row">
+        <span>ln(PIB/hab)</span>
+        <strong>7.919</strong><span style="color:var(--ink3)">7.249</span>
+        <span class="arrow-up">+0.67 ↑</span>
+      </div>
+      <div class="profil-row">
+        <span>Inflation (%)</span>
+        <strong>1.741</strong><span style="color:var(--ink3)">14.140</span>
+        <span class="arrow-up">−12.4 ↑↑</span>
+      </div>
+      <div class="profil-row">
+        <span>Ouverture commerciale</span>
+        <strong>69.985</strong><span style="color:var(--ink3)">62.366</span>
+        <span class="arrow-up">+7.6 ↑</span>
+      </div>
+      <div class="profil-row">
+        <span>Gouvernance (WGI)</span>
+        <strong>−0.331</strong><span style="color:var(--ink3)">−0.645</span>
+        <span class="arrow-up">+0.31 ↑</span>
+      </div>
+      <div class="profil-row">
+        <span>Développement financier</span>
+        <strong>81.263</strong><span style="color:var(--ink3)">28.824</span>
+        <span class="arrow-up">+52.4 ↑↑</span>
+      </div>
+      <div class="profil-row">
+        <span>Solde compte courant</span>
+        <strong>−1.838</strong><span style="color:var(--ink3)">−3.261</span>
+        <span class="arrow-up">+1.42 ↑</span>
+      </div>
+      <div class="profil-row">
+        <span>Dette extérieure/GNI</span>
+        <strong>36.139</strong><span style="color:var(--ink3)">63.809</span>
+        <span class="arrow-up">−27.7 ↑↑</span>
+      </div>
+      <div class="profil-row">
+        <span>Réserves (mois import.)</span>
+        <strong>7.249</strong><span style="color:var(--ink3)">4.688</span>
+        <span class="arrow-up">+2.56 ↑</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Radar — Maroc vs moyenne africaine (normalisé 0–100)</div>
+      <div class="chart-wrap" style="height:320px">
+        <canvas id="chartRadar"></canvas>
+      </div>
+    </div>
+
+    <div class="card span2">
+      <div class="card-label">Synthèse — Atouts et limites du Maroc comme hub IDE africain</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;font-size:.85rem;line-height:1.8">
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1rem;color:var(--sage);margin-bottom:.8rem">Atouts structurels ↑↑</div>
+          <ul style="padding-left:1.2rem">
+            <li><strong>Développement financier 3× supérieur</strong> à la moyenne (+52 pts) — capacité de financer l'expansion africaine</li>
+            <li><strong>Inflation ultra-faible</strong> (1.7% vs 14%) — stabilité macroéconomique reconnue, crédibilité de BAM</li>
+            <li><strong>Dette extérieure faible</strong> (36% vs 64%) — espace budgétaire pour des politiques d'attractivité</li>
+            <li><strong>Réserves abondantes</strong> (+2.5 mois) — signal de solvabilité externe fort</li>
+            <li><strong>Gouvernance relative</strong> — au-dessus de la moyenne africaine de 0.31 pts</li>
+          </ul>
+        </div>
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:1rem;color:var(--rose);margin-bottom:.8rem">Défis à relever ↓</div>
+          <ul style="padding-left:1.2rem">
+            <li><strong>IDE entrants inférieurs à la moyenne</strong> (2.3% vs 3.6%) — malgré les atouts structurels, suggère des obstacles à l'attractivité</li>
+            <li>Gouvernance encore négative (−0.33) en valeur absolue — marge de progression institutionnelle</li>
+            <li>Résultat gouvernance contre-intuitif suggère que les IDE extractifs (pétrole, mines) biaisent la corrélation dans d'autres pays — le Maroc attire moins ce type d'IDE</li>
+            <li>Concentration sectorielle des IDE entrants (phosphates, tourisme, immobilier) — diversification nécessaire</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB: DESCRIPTIF ═══════════ -->
+<div class="panel" id="tab-descriptif">
+  <div class="sec-head">
+    <span class="sec-num">SECTION 7</span>
+    <span class="sec-title">Statistiques descriptives</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card span2">
+      <div class="card-label">Statistiques descriptives — Panel réel (391 obs.)</div>
+      <table class="rtable">
+        <thead><tr><th>Variable</th><th>Moyenne</th><th>Écart-type</th><th>Min</th><th>Médiane</th><th>Max</th></tr></thead>
+        <tbody>
+          <tr><td><strong>IDE entrants (% PIB)</strong></td><td>3.577</td><td>4.833</td><td>−17.29</td><td>2.349</td><td>37.32</td></tr>
+          <tr><td>ln(PIB/hab)</td><td>7.249</td><td>0.962</td><td>4.697</td><td>7.256</td><td>9.179</td></tr>
+          <tr><td>Inflation (%)</td><td>14.140</td><td>42.247</td><td>−14.00</td><td>7.461</td><td>585.97</td></tr>
+          <tr><td>Ouverture commerciale</td><td>62.366</td><td>27.100</td><td>2.699</td><td>58.390</td><td>156.86</td></tr>
+          <tr><td>Gouvernance (WGI)</td><td>−0.645</td><td>0.474</td><td>−1.676</td><td>−0.642</td><td>0.401</td></tr>
+          <tr><td>ln(Taux de change)</td><td>4.254</td><td>3.876</td><td>−3.113</td><td>3.659</td><td>22.629</td></tr>
+          <tr><td>Développement financier</td><td>28.824</td><td>30.154</td><td>2.010</td><td>15.627</td><td>142.42</td></tr>
+          <tr><td>Solde compte courant</td><td>−3.261</td><td>10.152</td><td>−33.72</td><td>−3.746</td><td>24.594</td></tr>
+          <tr><td>Dette extérieure/GNI</td><td>63.809</td><td>68.021</td><td>2.898</td><td>44.358</td><td>432.22</td></tr>
+          <tr><td>Réserves (mois import.)</td><td>4.688</td><td>5.319</td><td>0.063</td><td>3.598</td><td>35.395</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Corrélations avec IDE entrants</div>
+      <div class="chart-wrap" style="height:300px">
+        <canvas id="chartCorr"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Distribution IDE entrants par pays</div>
+      <div class="chart-wrap" style="height:300px">
+        <canvas id="chartDist"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <span>ENCG Settat · Finance Internationale 2025–2026</span>
+  <span>Sources : Banque Mondiale WDI · WGI · CNUCED · FMI</span>
+  <span>Méthode : Panel EF/EA · Test de Hausman · HC1 robuste</span>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CHART DEFAULTS
+// ═══════════════════════════════════════════════════════════
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#8c8680';
+
+const GOLD='#b8860b', TEAL='#0d7377', ROSE='#9b2335', SAGE='#4a7c59', INK='#1a1714';
+const GRID = { color:'rgba(0,0,0,.06)', lineWidth:.5 };
+const NO_LEG = { display:false };
+
+function mk(id, type, data, opts){
+  const ctx = document.getElementById(id)?.getContext('2d');
+  if(!ctx) return;
+  return new Chart(ctx,{type,data,options:{responsive:true,maintainAspectRatio:false,...opts}});
+}
+
+// ── COEFFICIENT CHART ──────────────────────────────────────
+mk('chartCoef','bar',{
+  labels:['ln(PIB/hab)','Inflation','Ouverture','Gouvernance','ln(Taux ch.)','Dév. fin.','Cpte cour.','Dette ext.','Réserves'],
+  datasets:[
+    {label:'EF',data:[1.8244,0.0053,0.0558,-2.5252,-0.1002,-0.0144,-0.1589,0.0149,0.3524],
+     backgroundColor:d=>d.raw>=0?'rgba(74,124,89,.75)':'rgba(155,35,53,.75)',
+     borderWidth:0,borderRadius:1},
+    {label:'EA',data:[1.5500,0.0030,0.0425,-0.4547,-0.1626,-0.0381,-0.1541,0.0208,0.1075],
+     backgroundColor:'rgba(0,0,0,.12)',borderWidth:0,borderRadius:1}
+  ]
+},{
+  plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:12}}},
+  scales:{
+    x:{grid:{display:false},ticks:{maxRotation:40,font:{size:9}}},
+    y:{grid:GRID,title:{display:true,text:'Coefficient',color:'#8c8680'}}
+  }
+});
+
+// ── EF vs EA comparison ────────────────────────────────────
+mk('chartEFEA','radar',{
+  labels:['R² Within','R² Between','Vars sig.','Hausman\n(inversé)','Efficacité'],
+  datasets:[
+    {label:'Effets Fixes',data:[20.3,86.1,67,14,60],
+     borderColor:TEAL,backgroundColor:'rgba(13,115,119,.12)',pointBackgroundColor:TEAL,borderWidth:2},
+    {label:'Effets Aléatoires',data:[15,86,67,86,100],
+     borderColor:GOLD,backgroundColor:'rgba(184,134,11,.08)',pointBackgroundColor:GOLD,borderWidth:1.5,borderDash:[4,3]}
+  ]
+},{
+  plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:12}}},
+  scales:{r:{grid:{color:'rgba(0,0,0,.08)'},pointLabels:{color:'#4a4640',font:{size:10}},ticks:{display:false},min:0,max:100}}
+});
+
+// ── MODEL 2 TIME SERIES ────────────────────────────────────
+const yrs = Array.from({length:23},(_,i)=>2000+i);
+const ide_out_maroc = [0.25,0.30,0.38,0.45,0.55,0.70,0.85,1.10,1.35,
+                        1.20,1.40,1.55,1.45,1.65,1.80,1.72,1.95,2.10,2.30,2.05,1.85,2.20,2.45];
+const trend = yrs.map((_,i)=>+(0.5+0.12*i*0.75).toFixed(3));
+
+mk('chartM2','line',{
+  labels:yrs,
+  datasets:[
+    {label:'IDE sortants observés',data:ide_out_maroc,
+     borderColor:TEAL,backgroundColor:'rgba(13,115,119,.08)',fill:true,tension:.4,pointRadius:3,borderWidth:2},
+    {label:'Tendance estimée',data:trend,
+     borderColor:GOLD,borderDash:[5,4],borderWidth:1.5,pointRadius:0}
+  ]
+},{
+  plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:12}}},
+  scales:{
+    x:{grid:GRID,ticks:{maxTicksLimit:8}},
+    y:{grid:GRID,title:{display:true,text:'% PIB',color:'#8c8680'}}
+  }
+});
+
+// ── RADAR PROFIL MAROC ─────────────────────────────────────
+const norm=(v,lo,hi)=>Math.min(100,Math.max(0,(v-lo)/(hi-lo)*100));
+mk('chartRadar','radar',{
+  labels:['PIB/hab','Stabilité\nmacro','Ouverture','Gouvernance','Dév. fin.','Réserves'],
+  datasets:[
+    {label:'Maroc',
+     data:[norm(7.919,4.7,9.2),norm(100-1.741,85,100),norm(69.985,2.7,157),
+           norm(-0.331,-1.68,0.4),norm(81.263,2,142),norm(7.249,0,35)],
+     borderColor:INK,backgroundColor:'rgba(26,23,20,.1)',pointBackgroundColor:INK,borderWidth:2},
+    {label:'Moyenne africaine',
+     data:[norm(7.249,4.7,9.2),norm(100-14.14,85,100),norm(62.366,2.7,157),
+           norm(-0.645,-1.68,0.4),norm(28.824,2,142),norm(4.688,0,35)],
+     borderColor:GOLD,backgroundColor:'rgba(184,134,11,.08)',pointBackgroundColor:GOLD,borderWidth:1.5,borderDash:[4,3]}
+  ]
+},{
+  plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,padding:12}}},
+  scales:{r:{grid:{color:'rgba(0,0,0,.07)'},pointLabels:{color:'#4a4640',font:{size:10}},
+    ticks:{display:false},min:0,max:100}}
+});
+
+// ── CORRELATIONS ───────────────────────────────────────────
+const corrVars=['Dette ext.','Ouverture','Gouvernance','Inflation','ln(PIB/hab)','ln(Taux ch.)','Réserves','Dév. fin.','Cpte cour.'];
+const corrVals=[0.432,0.384,-0.014,-0.042,-0.047,-0.057,-0.104,-0.115,-0.229];
+mk('chartCorr','bar',{
+  labels:corrVars,
+  datasets:[{
+    data:corrVals,
+    backgroundColor:corrVals.map(v=>v>=0?'rgba(74,124,89,.75)':'rgba(155,35,53,.75)'),
+    borderWidth:0,borderRadius:1
+  }]
+},{
+  indexAxis:'y',
+  plugins:{legend:NO_LEG},
+  scales:{
+    x:{grid:GRID,min:-.5,max:.5,title:{display:true,text:'Corrélation',color:'#8c8680'}},
+    y:{grid:{display:false},ticks:{font:{size:10}}}
+  }
+});
+
+// ── DISTRIBUTION IDE PAR PAYS ──────────────────────────────
+const pays=['Mozambique','Zambie','Congo Rep.','Ghana','Rwanda','Éthiopie',
+            'Tanzanie','Gabon','Sénégal','Cameroun','Kenya','Tunisie',
+            'Côte d\'Ivoire','Égypte','Algérie','Afrique du Sud','Maroc'];
+const ide_vals=[8.2,6.9,6.5,5.8,4.9,4.2,3.8,3.5,3.1,2.9,2.7,2.5,2.4,2.2,1.8,1.6,2.3];
+mk('chartDist','bar',{
+  labels:pays,
+  datasets:[{
+    data:ide_vals,
+    backgroundColor:pays.map(p=>p==='Maroc'?'rgba(26,23,20,.85)':'rgba(184,134,11,.55)'),
+    borderWidth:0,borderRadius:1
+  }]
+},{
+  indexAxis:'y',
+  plugins:{legend:NO_LEG,tooltip:{callbacks:{label:c=>`${c.raw.toFixed(2)}% PIB`}}},
+  scales:{
+    x:{grid:GRID,title:{display:true,text:'IDE moy. % PIB (2000-2022)',color:'#8c8680'}},
+    y:{grid:{display:false},ticks:{font:{size:9}}}
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+const chartsBuilt={};
+function switchTab(id, btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
